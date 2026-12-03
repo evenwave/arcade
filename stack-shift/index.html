@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11161d">
   <title>Book Stack | Evenwave Arcade</title>
-  <link rel="stylesheet" href="styles.css?v=book4">
+  <link rel="stylesheet" href="styles.css?v=book5">
 </head>
 <body>
   <main class="game-page">
     <header class="game-header">
       <a class="page-link nav-back" href="../">← All games</a>
       <h1>Book <span>Stack</span></h1>
-      <a class="page-link nav-scores" href="leaderboard.html?v=book4">Leaderboard</a>
+      <a class="page-link nav-scores" href="leaderboard.html?v=book5">Leaderboard</a>
     </header>
     <div id="play-content" class="game-layout" inert>
       <section class="game-column" aria-label="Book Stack game">
@@ -40,7 +40,7 @@
         <section class="panel records">
           <div class="panel-heading"><h2>Your records</h2><span>On this device</span></div>
           <p>Chase your personal best. Your top five runs are saved in this browser, with perfect drops breaking ties.</p>
-          <a class="page-link" href="leaderboard.html?v=book4">View leaderboard →</a>
+          <a class="page-link" href="leaderboard.html?v=book5">View leaderboard →</a>
         </section>
       </aside>
     </div>
@@ -58,8 +58,29 @@
         <p class="menu-note">Play as often as you like. Your best runs save locally on this device.</p>
       </div>
     </section>
+    <section id="results" class="start-overlay results-overlay" role="dialog" aria-modal="false" aria-labelledby="result-title" aria-describedby="result-note" hidden>
+      <div class="start-card result-card">
+        <p class="eyebrow">Book Stack · Round complete</p>
+        <div class="menu-books" aria-hidden="true">
+          <i class="book-icon" style="--leather:#263c54;--length:64%"></i>
+          <i class="book-icon" style="--leather:#652e35;--length:82%"></i>
+          <i class="book-icon" style="--leather:#254c3b;--length:100%"></i>
+        </div>
+        <h2 id="result-title" tabindex="-1">Game <span>over</span></h2>
+        <p id="result-note">The last book missed the stack.</p>
+        <p id="record-message" class="record-message" hidden>✦ New personal best!</p>
+        <dl class="result-stats">
+          <div><dt>Books stacked</dt><dd id="result-books">0</dd></div>
+          <div><dt>Perfect drops</dt><dd id="result-perfect">0</dd></div>
+          <div><dt>Perfect drop rate</dt><dd id="result-accuracy">0%</dd></div>
+          <div><dt>Personal best</dt><dd id="result-best">0</dd></div>
+        </dl>
+        <button id="retry" class="primary" type="button">Play again →</button>
+        <a class="page-link result-link" href="leaderboard.html?v=book5">View leaderboard</a>
+      </div>
+    </section>
   </main>
   <script src="scores.js"></script>
-  <script src="game.js?v=book4"></script>
+  <script src="game.js?v=book5"></script>
 </body>
 </html>

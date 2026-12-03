@@ -8,6 +8,16 @@ const bestLabel = document.querySelector('#best');
 const startMenu = document.querySelector('#start-menu');
 const playContent = document.querySelector('#play-content');
 const begin = document.querySelector('#begin');
+const results = document.querySelector('#results');
+const resultTitle = document.querySelector('#result-title');
+const retry = document.querySelector('#retry');
+const resultBooks = document.querySelector('#result-books');
+const resultPerfect = document.querySelector('#result-perfect');
+const resultAccuracy = document.querySelector('#result-accuracy');
+const resultBest = document.querySelector('#result-best');
+const recordMessage = document.querySelector('#record-message');
+const resultNote = document.querySelector('#result-note');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function refreshBest() {
   bestLabel.textContent = (loadScores()[0]?.blocks || 0).toLocaleString();
@@ -23,6 +33,8 @@ let stack = [baseBlock()];
 let moving;
 let perfectDrops = 0;
 let lastFrame;
+let missedBook = null;
+const missDuration = 520;
 
 function baseBlock() {
   return { x: 160, width: 160, color: '#493727' };
@@ -40,9 +52,13 @@ function spawnBlock() {
 }
 
 function start() {
+  const fromMenu = phase === 'ready' || phase === 'ended';
   startMenu.hidden = true;
+  results.hidden = true;
   playContent.inert = false;
-  if (document.activeElement === begin) action.focus({ preventScroll: true });
+  action.disabled = false;
+  missedBook = null;
+  if (fromMenu) action.focus({ preventScroll: true });
   stack = [baseBlock()];
   perfectDrops = 0;
   lastFrame = undefined;
@@ -56,14 +72,42 @@ function start() {
 }
 
 function finish() {
-  phase = 'ended';
-  moving = undefined;
+  if (phase !== 'playing') return;
+  phase = 'ending';
   const blocks = stack.length - 1;
+  const previous = loadScores()[0];
+  const newBest = blocks > 0 && (!previous || blocks > previous.blocks ||
+    (blocks === previous.blocks && perfectDrops > previous.perfect));
+  // Save once at the end of the round, before any visual transition.
   if (blocks > 0) saveScore({ blocks, perfect: perfectDrops });
   refreshBest();
-  action.textContent = 'Play again';
-  status.textContent = 'Run over. ' + blocks + ' books stacked, ' + perfectDrops + ' perfect.';
+  resultBooks.textContent = blocks.toLocaleString();
+  resultPerfect.textContent = perfectDrops.toLocaleString();
+  resultAccuracy.textContent = blocks ? Math.round(perfectDrops / blocks * 100) + '%' : '0%';
+  resultBest.textContent = Math.max(blocks, previous?.blocks || 0).toLocaleString();
+  recordMessage.hidden = !newBest;
+  recordMessage.textContent = '✦ New personal best!';
+  resultNote.textContent = 'The last book missed the stack.';
+  action.disabled = true;
+  playContent.inert = true;
+  status.textContent = 'Missed the stack!';
+  const y = baseY - Math.min(stack.length, 9) * blockHeight;
+  missedBook = { block: moving, y, elapsed: 0 };
+  moving = undefined;
+  if (reducedMotion.matches) showResults();
+  else draw();
+}
+
+function showResults() {
+  if (phase !== 'ending') return;
+  phase = 'ended';
+  missedBook = null;
   draw();
+  action.textContent = 'Play again';
+  status.textContent = 'Round over.';
+  results.hidden = false;
+  // Focus the heading, not replay, so a held key cannot restart a finished run.
+  resultTitle.focus({ preventScroll: true });
 }
 
 function drop() {
@@ -91,7 +135,7 @@ function drop() {
 
 function play() {
   if (phase === 'playing') drop();
-  else start();
+  else if (phase === 'ready') start();
 }
 
 // Straight-on leather spine, with depth from bevels and curved lighting.
@@ -223,6 +267,11 @@ function draw() {
     drawBlock(stack[index], topY + (stack.length - 1 - index) * blockHeight);
   }
   if (moving) drawBlock(moving, movingY);
+  if (missedBook) {
+    const p = Math.min(1, missedBook.elapsed / missDuration);
+    const { block, y } = missedBook;
+    drawBlock(block, y + (board.height + blockHeight - y) * p * p);
+  }
 }
 
 function animate(time) {
@@ -236,18 +285,29 @@ function animate(time) {
       moving.direction *= -1;
     }
     draw();
+  } else if (phase === 'ending' && missedBook) {
+    const elapsed = lastFrame === undefined ? 0 : Math.max(0, Math.min(50, time - lastFrame));
+    missedBook.elapsed += elapsed;
+    if (missedBook.elapsed >= missDuration) showResults();
+    else draw();
   }
   lastFrame = time;
   requestAnimationFrame(animate);
 }
 
 begin.addEventListener('click', play);
+retry.addEventListener('click', () => { if (phase === 'ended') start(); });
 action.addEventListener('click', play);
 board.addEventListener('click', play);
 document.addEventListener('keydown', event => {
   if (event.code !== 'Space') return;
+  if (phase === 'ended') {
+    // Keep native keyboard activation for intentionally focused controls.
+    if (event.repeat || document.activeElement === resultTitle) event.preventDefault();
+    return;
+  }
   event.preventDefault();
-  if (!event.repeat) play();
+  if (!event.repeat && phase !== 'ending') play();
 });
 document.addEventListener('visibilitychange', () => { lastFrame = undefined; });
 
