@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11161d">
   <title>Book Stack | Evenwave Arcade</title>
-  <link rel="stylesheet" href="styles.css?v=book6">
+  <link rel="stylesheet" href="styles.css?v=book7">
 </head>
 <body>
   <main class="game-page">
     <header class="game-header">
       <a class="page-link nav-back" href="../">← All games</a>
       <h1>Book <span>Stack</span></h1>
-      <a class="page-link nav-scores" href="leaderboard.html?v=book6">Leaderboard</a>
+      <a class="page-link nav-scores" href="leaderboard.html?v=book7">Leaderboard</a>
     </header>
     <div id="play-content" class="game-layout" inert>
       <section class="game-column" aria-label="Book Stack game">
-        <dl class="stats">
+        <dl id="live-stats" class="stats">
           <div><dt>Books stacked</dt><dd id="score">0</dd></div>
           <div><dt>Perfect drops</dt><dd id="perfect">0</dd></div>
           <div><dt>Personal best</dt><dd id="best">0</dd></div>
@@ -40,7 +40,7 @@
         <section id="records-panel" class="panel records">
           <div class="panel-heading"><h2>Your records</h2><span>On this device</span></div>
           <p>Chase your personal best. Your top five runs are saved in this browser, with perfect drops breaking ties.</p>
-          <a class="page-link" href="leaderboard.html?v=book6">View leaderboard →</a>
+          <a class="page-link" href="leaderboard.html?v=book7">View leaderboard →</a>
         </section>
         <section id="results" class="panel result-card" aria-labelledby="result-title" hidden>
           <div class="panel-heading"><h2>Round complete</h2><span>Book Stack</span></div>
@@ -54,7 +54,7 @@
             <div><dt>Personal best</dt><dd id="result-best">0</dd></div>
           </dl>
           <button id="retry" class="primary" type="button">Play again →</button>
-          <a class="page-link result-link" href="leaderboard.html?v=book6">View leaderboard</a>
+          <a class="page-link result-link" href="leaderboard.html?v=book7">View leaderboard</a>
         </section>
       </aside>
     </div>
@@ -74,6 +74,6 @@
     </section>
   </main>
   <script src="scores.js"></script>
-  <script src="game.js?v=book6"></script>
+  <script src="game.js?v=book7"></script>
 </body>
 </html>

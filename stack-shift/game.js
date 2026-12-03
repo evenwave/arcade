@@ -5,6 +5,7 @@ const status = document.querySelector('#status');
 const scoreLabel = document.querySelector('#score');
 const perfectLabel = document.querySelector('#perfect');
 const bestLabel = document.querySelector('#best');
+const liveStats = document.querySelector('#live-stats');
 const startMenu = document.querySelector('#start-menu');
 const playContent = document.querySelector('#play-content');
 const begin = document.querySelector('#begin');
@@ -60,6 +61,7 @@ function start() {
   const fromMenu = phase === 'ready' || phase === 'ended';
   startMenu.hidden = true;
   results.hidden = true;
+  liveStats.hidden = false;
   rulesPanel.hidden = false;
   recordsPanel.hidden = false;
   boardCaption.textContent = 'Every book counts';
@@ -113,6 +115,7 @@ function beginReveal() {
   phase = 'revealing';
   missedBook = null;
   revealElapsed = 0;
+  liveStats.hidden = true;
   rulesPanel.hidden = true;
   recordsPanel.hidden = true;
   results.hidden = false;
