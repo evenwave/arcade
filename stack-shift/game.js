@@ -61,6 +61,7 @@ function start() {
   const fromMenu = phase === 'ready' || phase === 'ended';
   startMenu.hidden = true;
   results.hidden = true;
+  playContent.classList.remove('round-complete');
   liveStats.hidden = false;
   rulesPanel.hidden = false;
   recordsPanel.hidden = false;
@@ -119,6 +120,7 @@ function beginReveal() {
   rulesPanel.hidden = true;
   recordsPanel.hidden = true;
   results.hidden = false;
+  playContent.classList.add('round-complete');
   retry.disabled = true;
   playContent.inert = false;
   action.hidden = true;

@@ -100,3 +100,17 @@ th:first-child, td:first-child { text-align: left; }
 @keyframes results-enter { from { opacity: 0; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 520px) { .result-stats { gap: 7px; margin-bottom: 18px; } .result-stats div { padding: 9px 10px; } .result-card { padding: 22px 16px; } }
 @media (prefers-reduced-motion: reduce) { .result-card { animation: none; } }
+
+/* End-screen alignment only: stretch both nested panels to their shared row.
+   Leave the live gameplay layout and narrow-screen stacking unchanged. */
+@media (min-width: 861px) {
+  .game-layout.round-complete { align-items: stretch; }
+  .round-complete > .game-column,
+  .round-complete > .side-column { display: flex; flex-direction: column; }
+  .round-complete .play-panel,
+  .round-complete .result-card { flex: 1; display: flex; flex-direction: column; }
+  .round-complete .play-panel .board-frame { flex: none; margin-block: auto; }
+  .round-complete .result-stats { flex: 1; grid-auto-rows: minmax(min-content, 1fr); }
+  .round-complete .result-stats > div { display: flex; flex-direction: column; justify-content: center; }
+  .round-complete #retry { margin-top: auto; }
+}
