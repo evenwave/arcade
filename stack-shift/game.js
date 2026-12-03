@@ -9,6 +9,9 @@ const startMenu = document.querySelector('#start-menu');
 const playContent = document.querySelector('#play-content');
 const begin = document.querySelector('#begin');
 const results = document.querySelector('#results');
+const rulesPanel = document.querySelector('#rules-panel');
+const recordsPanel = document.querySelector('#records-panel');
+const boardCaption = document.querySelector('#board-caption');
 const resultTitle = document.querySelector('#result-title');
 const retry = document.querySelector('#retry');
 const resultBooks = document.querySelector('#result-books');
@@ -35,6 +38,8 @@ let perfectDrops = 0;
 let lastFrame;
 let missedBook = null;
 const missDuration = 520;
+const revealDuration = 900;
+let revealElapsed = 0;
 
 function baseBlock() {
   return { x: 160, width: 160, color: '#493727' };
@@ -55,9 +60,14 @@ function start() {
   const fromMenu = phase === 'ready' || phase === 'ended';
   startMenu.hidden = true;
   results.hidden = true;
+  rulesPanel.hidden = false;
+  recordsPanel.hidden = false;
+  boardCaption.textContent = 'Every book counts';
   playContent.inert = false;
+  action.hidden = false;
   action.disabled = false;
   missedBook = null;
+  revealElapsed = 0;
   if (fromMenu) action.focus({ preventScroll: true });
   stack = [baseBlock()];
   perfectDrops = 0;
@@ -94,20 +104,72 @@ function finish() {
   const y = baseY - Math.min(stack.length, 9) * blockHeight;
   missedBook = { block: moving, y, elapsed: 0 };
   moving = undefined;
+  if (reducedMotion.matches) beginReveal();
+  else draw();
+}
+
+function beginReveal() {
+  if (phase !== 'ending') return;
+  phase = 'revealing';
+  missedBook = null;
+  revealElapsed = 0;
+  rulesPanel.hidden = true;
+  recordsPanel.hidden = true;
+  results.hidden = false;
+  retry.disabled = true;
+  playContent.inert = false;
+  action.hidden = true;
+  boardCaption.textContent = 'Your finished stack';
+  status.textContent = 'Round over.';
   if (reducedMotion.matches) showResults();
   else draw();
 }
 
 function showResults() {
-  if (phase !== 'ending') return;
+  if (phase !== 'revealing') return;
   phase = 'ended';
-  missedBook = null;
+  revealElapsed = revealDuration;
   draw();
-  action.textContent = 'Play again';
-  status.textContent = 'Round over.';
-  results.hidden = false;
-  // Focus the heading, not replay, so a held key cannot restart a finished run.
+  retry.disabled = false;
+  // Keep the finished stack visible; only deliberate replay starts another round.
   resultTitle.focus({ preventScroll: true });
+}
+
+// The world-space stack never changes. Only the final camera moves.
+// Interpolate from the existing scrolling camera to a padded, full-stack view.
+function finalCamera(progress) {
+  const p = Math.max(0, Math.min(1, progress));
+  const ease = p * p * (3 - 2 * p);
+  const height = stack.length * blockHeight - 2;
+  const targetScale = Math.min(1, (board.height - 32) / height);
+  const targetY = board.height - 16 - targetScale * (baseY + blockHeight - 2);
+  const initialY = Math.max(0, stack.length - 9) * blockHeight;
+  const scale = 1 + (targetScale - 1) * ease;
+  return {
+    scale,
+    x: (board.width / 2) * (1 - scale),
+    y: initialY + (targetY - initialY) * ease
+  };
+}
+
+function drawFullStack(progress) {
+  const camera = finalCamera(progress);
+  const shelfY = camera.y + camera.scale * (baseY + blockHeight - 1);
+  // Keep the shelf aligned to the original base during the reveal.
+  context.fillStyle = '#513521';
+  context.fillRect(0, shelfY, board.width, 3);
+  context.fillStyle = '#b48a55';
+  context.fillRect(0, shelfY, board.width, 1);
+  context.save();
+  context.translate(camera.x, camera.y);
+  context.scale(camera.scale, camera.scale);
+  for (let i = 0; i < stack.length; i++) {
+    const y = baseY - i * blockHeight;
+    const screenY = camera.y + camera.scale * y;
+    if (screenY >= board.height || screenY + camera.scale * (blockHeight - 2) <= 0) continue;
+    drawBlock(stack[i], y);
+  }
+  context.restore();
 }
 
 function drop() {
@@ -256,6 +318,10 @@ function draw() {
     context.lineTo(board.width, y);
   }
   context.stroke();
+  if (phase === 'revealing' || phase === 'ended') {
+    drawFullStack(phase === 'ended' ? 1 : revealElapsed / revealDuration);
+    return;
+  }
   context.fillStyle = '#513521';
   context.fillRect(0, baseY + blockHeight - 1, board.width, 3);
   context.fillStyle = '#b48a55';
@@ -288,7 +354,12 @@ function animate(time) {
   } else if (phase === 'ending' && missedBook) {
     const elapsed = lastFrame === undefined ? 0 : Math.max(0, Math.min(50, time - lastFrame));
     missedBook.elapsed += elapsed;
-    if (missedBook.elapsed >= missDuration) showResults();
+    if (missedBook.elapsed >= missDuration) beginReveal();
+    else draw();
+  } else if (phase === 'revealing') {
+    const elapsed = lastFrame === undefined ? 0 : Math.max(0, Math.min(50, time - lastFrame));
+    revealElapsed += elapsed;
+    if (revealElapsed >= revealDuration) showResults();
     else draw();
   }
   lastFrame = time;
@@ -307,7 +378,7 @@ document.addEventListener('keydown', event => {
     return;
   }
   event.preventDefault();
-  if (!event.repeat && phase !== 'ending') play();
+  if (!event.repeat && (phase === 'playing' || phase === 'ready')) play();
 });
 document.addEventListener('visibilitychange', () => { lastFrame = undefined; });
 
